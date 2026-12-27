@@ -141,3 +141,5 @@ flatpak/generated-sources-*.json
 .env
 .env.local
  
+#added ipad-port December 27, 2026
+/src-tauri/vendor/
