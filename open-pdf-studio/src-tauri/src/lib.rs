@@ -4326,3 +4326,25 @@ mod vp_job_naam_tests {
         }
     }
 }
+
+#added ipad-port December 27, 2026
+pub mod commands;
+pub mod pdfium_ios;
+
+use pdfium_ios::PdfiumState;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .manage(PdfiumState::new())
+        .plugin(tauri_plugin_cloud_bridge::init())
+        .invoke_handler(tauri::generate_handler![
+            commands::cloud_files::open_cloud_pdf,
+            commands::cloud_files::open_recent_cloud_pdf,
+            commands::cloud_files::save_cloud_pdf,
+            commands::cloud_files::close_cloud_pdf,
+            // ... keep your existing tile rendering & markup commands here
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running Open PDF Studio");
+}
