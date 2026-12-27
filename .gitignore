@@ -92,7 +92,7 @@ flatpak/generated-sources-*.json
 /repo/
 /flathub-out/
 *.flatpak
-
+# lines added for ipad-port 
 # ==========================================
 # 1. RUST & TAURI BUILD ARTIFACTS
 # ==========================================
