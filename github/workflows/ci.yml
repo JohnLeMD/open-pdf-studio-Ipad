@@ -1,0 +1,80 @@
+name: iPadOS Port CI
+
+on:
+  push:
+    branches: [ipad-port, main]
+  pull_request:
+    branches: [ipad-port]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  frontend-solidjs:
+    name: SolidJS Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck & build frontend
+        run: npm run build
+
+  rust-check:
+    name: Rust & Tauri Backend Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux system dependencies for Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache Cargo registry & build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            src-tauri
+            tauri-plugin-cloud-bridge
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+
+      - name: Run cargo check on Tauri backend
+        run: cargo check --manifest-path src-tauri/Cargo.toml
+
+      - name: Run cargo check on cloud-bridge plugin
+        if: hashFiles('tauri-plugin-cloud-bridge/Cargo.toml') != ''
+        run: cargo check --manifest-path tauri-plugin-cloud-bridge/Cargo.toml
+
+  swift-ios-check:
+    name: iOS Swift & aarch64-apple-ios Check
+    runs-on: macos-latest
+    if: hashFiles('tauri-plugin-cloud-bridge/ios/Package.swift') != ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust iOS target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Verify Rust cross-compilation for iPadOS
+        run: cargo check --manifest-path src-tauri/Cargo.toml --target aarch64-apple-ios
