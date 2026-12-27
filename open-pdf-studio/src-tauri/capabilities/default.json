@@ -41,3 +41,14 @@
     "drag:default"
   ]
 }
+
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capabilities for Open PDF Studio iPadOS",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "cloud-bridge:default"
+  ]
+}
