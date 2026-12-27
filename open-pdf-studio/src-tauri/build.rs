@@ -134,3 +134,37 @@ fn main() {
 
     tauri_build::build();
 }
+
+//added ipad-port
+use std::env;
+use std::path::PathBuf;
+
+fn main() {
+    let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+
+    if target_os == "ios" {
+        let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+        let pdfium_lib_dir = manifest_dir.join("vendor/pdfium-ios/lib");
+
+        println!("cargo:rerun-if-changed=vendor/pdfium-ios/lib");
+
+        if pdfium_lib_dir.join("pdfium.framework").exists() {
+            println!("cargo:rustc-link-search=framework={}", pdfium_lib_dir.display());
+            println!("cargo:rustc-link-lib=framework=pdfium");
+        } else if pdfium_lib_dir.join("libpdfium.a").exists() {
+            println!("cargo:rustc-link-search=native={}", pdfium_lib_dir.display());
+            println!("cargo:rustc-link-lib=static=pdfium");
+            println!("cargo:rustc-link-lib=c++");
+            println!("cargo:rustc-link-lib=framework=CoreGraphics");
+            println!("cargo:rustc-link-lib=framework=CoreText");
+            println!("cargo:rustc-link-lib=framework=CoreFoundation");
+        } else {
+            println!(
+                "cargo:warning=PDFium not found in {}. Run ./scripts/fetch-pdfium-ios.sh before linking.",
+                pdfium_lib_dir.display()
+            );
+        }
+    }
+
+    tauri_build::build();
+}
